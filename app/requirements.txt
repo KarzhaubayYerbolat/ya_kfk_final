@@ -1,0 +1,5 @@
+confluent-kafka==2.15.0
+faust-streaming==0.15.3
+aiokafka==0.14.0
+mode-streaming==0.7.1
+requests==2.34.2

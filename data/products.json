@@ -1,0 +1,410 @@
+[
+  {
+    "product_id": "12345",
+    "name": "Умные часы XYZ",
+    "description": "Умные часы с функцией мониторинга здоровья, GPS и уведомлениями.",
+    "price": {
+      "amount": 4999.99,
+      "currency": "RUB"
+    },
+    "category": "Электроника",
+    "brand": "XYZ",
+    "stock": {
+      "available": 150,
+      "reserved": 20
+    },
+    "sku": "XYZ-12345",
+    "tags": [
+      "умные часы",
+      "гаджеты",
+      "технологии"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12345.jpg",
+        "alt": "Умные часы XYZ - вид спереди"
+      }
+    ],
+    "specifications": {
+      "weight": "50g",
+      "dimensions": "42mm x 36mm x 10mm",
+      "battery_life": "24 hours",
+      "water_resistance": "IP68"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_001"
+  },
+  {
+    "product_id": "12346",
+    "name": "Беспроводные наушники Sonic",
+    "description": "Наушники с активным шумоподавлением.",
+    "price": {
+      "amount": 7990.0,
+      "currency": "RUB"
+    },
+    "category": "Электроника",
+    "brand": "Sonic",
+    "stock": {
+      "available": 80,
+      "reserved": 5
+    },
+    "sku": "SONIC-12346",
+    "tags": [
+      "наушники",
+      "аудио",
+      "гаджеты"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12346.jpg",
+        "alt": "Беспроводные наушники Sonic - вид спереди"
+      }
+    ],
+    "specifications": {
+      "weight": "45g",
+      "battery_life": "30 hours"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_001"
+  },
+  {
+    "product_id": "12347",
+    "name": "Смартфон Nova 12",
+    "description": "Смартфон с AMOLED-экраном 6.5 дюйма.",
+    "price": {
+      "amount": 39990.0,
+      "currency": "RUB"
+    },
+    "category": "Электроника",
+    "brand": "Nova",
+    "stock": {
+      "available": 40,
+      "reserved": 10
+    },
+    "sku": "NOVA-12347",
+    "tags": [
+      "смартфон",
+      "гаджеты"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12347.jpg",
+        "alt": "Смартфон Nova 12 - вид спереди"
+      }
+    ],
+    "specifications": {
+      "weight": "180g",
+      "screen": "6.5 AMOLED"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_002"
+  },
+  {
+    "product_id": "12348",
+    "name": "Электронная сигарета Vapor X",
+    "description": "Электронная сигарета с жидкостью.",
+    "price": {
+      "amount": 2500.0,
+      "currency": "RUB"
+    },
+    "category": "Электроника",
+    "brand": "Vapor",
+    "stock": {
+      "available": 300,
+      "reserved": 0
+    },
+    "sku": "VAPOR-12348",
+    "tags": [
+      "вейп"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12348.jpg",
+        "alt": "Электронная сигарета Vapor X - вид спереди"
+      }
+    ],
+    "specifications": {
+      "battery_life": "8 hours"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_003"
+  },
+  {
+    "product_id": "12349",
+    "name": "Кроссовки Runner Pro",
+    "description": "Беговые кроссовки с амортизацией.",
+    "price": {
+      "amount": 8990.0,
+      "currency": "RUB"
+    },
+    "category": "Одежда и обувь",
+    "brand": "Runner",
+    "stock": {
+      "available": 60,
+      "reserved": 4
+    },
+    "sku": "RUNNER-12349",
+    "tags": [
+      "кроссовки",
+      "спорт",
+      "бег"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12349.jpg",
+        "alt": "Кроссовки Runner Pro - вид спереди"
+      }
+    ],
+    "specifications": {
+      "size": "36-46",
+      "material": "сетка"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_002"
+  },
+  {
+    "product_id": "12350",
+    "name": "Футболка Basic",
+    "description": "Хлопковая футболка унисекс.",
+    "price": {
+      "amount": 990.0,
+      "currency": "RUB"
+    },
+    "category": "Одежда и обувь",
+    "brand": "Basic",
+    "stock": {
+      "available": 500,
+      "reserved": 50
+    },
+    "sku": "BASIC-12350",
+    "tags": [
+      "футболка",
+      "одежда"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12350.jpg",
+        "alt": "Футболка Basic - вид спереди"
+      }
+    ],
+    "specifications": {
+      "material": "хлопок 100%"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_002"
+  },
+  {
+    "product_id": "12351",
+    "name": "Кофемашина Barista 3000",
+    "description": "Автоматическая кофемашина с капучинатором.",
+    "price": {
+      "amount": 45990.0,
+      "currency": "RUB"
+    },
+    "category": "Бытовая техника",
+    "brand": "Barista",
+    "stock": {
+      "available": 15,
+      "reserved": 2
+    },
+    "sku": "BARISTA-12351",
+    "tags": [
+      "кофе",
+      "кухня"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12351.jpg",
+        "alt": "Кофемашина Barista 3000 - вид спереди"
+      }
+    ],
+    "specifications": {
+      "power": "1450W",
+      "volume": "1.8L"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_004"
+  },
+  {
+    "product_id": "12352",
+    "name": "Пневматический пистолет Shadow",
+    "description": "Пневматический пистолет калибра 4.5 мм.",
+    "price": {
+      "amount": 12990.0,
+      "currency": "RUB"
+    },
+    "category": "Спорт и отдых",
+    "brand": "Shadow",
+    "stock": {
+      "available": 25,
+      "reserved": 0
+    },
+    "sku": "SHADOW-12352",
+    "tags": [
+      "оружие"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12352.jpg",
+        "alt": "Пневматический пистолет Shadow - вид спереди"
+      }
+    ],
+    "specifications": {
+      "caliber": "4.5mm"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_003"
+  },
+  {
+    "product_id": "12353",
+    "name": "Пылесос Clean Robot",
+    "description": "Робот-пылесос с влажной уборкой.",
+    "price": {
+      "amount": 24990.0,
+      "currency": "RUB"
+    },
+    "category": "Бытовая техника",
+    "brand": "CleanTech",
+    "stock": {
+      "available": 30,
+      "reserved": 3
+    },
+    "sku": "CLEANTECH-12353",
+    "tags": [
+      "пылесос",
+      "уборка",
+      "умный дом"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12353.jpg",
+        "alt": "Пылесос Clean Robot - вид спереди"
+      }
+    ],
+    "specifications": {
+      "battery_life": "120 min"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_004"
+  },
+  {
+    "product_id": "12354",
+    "name": "Умные часы Fit Band",
+    "description": "Фитнес-браслет с пульсометром.",
+    "price": {
+      "amount": 2990.0,
+      "currency": "RUB"
+    },
+    "category": "Электроника",
+    "brand": "Fit",
+    "stock": {
+      "available": 200,
+      "reserved": 15
+    },
+    "sku": "FIT-12354",
+    "tags": [
+      "умные часы",
+      "фитнес",
+      "гаджеты"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12354.jpg",
+        "alt": "Умные часы Fit Band - вид спереди"
+      }
+    ],
+    "specifications": {
+      "weight": "25g",
+      "water_resistance": "IP67"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_001"
+  },
+  {
+    "product_id": "12355",
+    "name": "Йога-коврик Zen",
+    "description": "Нескользящий коврик для йоги 6 мм.",
+    "price": {
+      "amount": 1990.0,
+      "currency": "RUB"
+    },
+    "category": "Спорт и отдых",
+    "brand": "Zen",
+    "stock": {
+      "available": 120,
+      "reserved": 0
+    },
+    "sku": "ZEN-12355",
+    "tags": [
+      "йога",
+      "спорт"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12355.jpg",
+        "alt": "Йога-коврик Zen - вид спереди"
+      }
+    ],
+    "specifications": {
+      "thickness": "6mm"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_005"
+  },
+  {
+    "product_id": "12356",
+    "name": "Гантели 2x5 кг",
+    "description": "Набор виниловых гантелей.",
+    "price": {
+      "amount": 3490.0,
+      "currency": "RUB"
+    },
+    "category": "Спорт и отдых",
+    "brand": "PowerFit",
+    "stock": {
+      "available": 70,
+      "reserved": 6
+    },
+    "sku": "POWERFIT-12356",
+    "tags": [
+      "гантели",
+      "спорт",
+      "фитнес"
+    ],
+    "images": [
+      {
+        "url": "https://example.com/images/product12356.jpg",
+        "alt": "Гантели 2x5 кг - вид спереди"
+      }
+    ],
+    "specifications": {
+      "weight": "2x5kg"
+    },
+    "created_at": "2023-10-01T12:00:00Z",
+    "updated_at": "2023-10-10T15:30:00Z",
+    "index": "products",
+    "store_id": "store_005"
+  }
+]

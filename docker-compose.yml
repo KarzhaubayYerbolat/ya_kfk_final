@@ -1,0 +1,437 @@
+services:
+
+  # ===== Основной кластер Kafka (TLS + ACL, конфиги в kafka/primary/) =====
+  # JMX exporter (KAFKA_OPTS) задаётся только в команде брокера, чтобы kafka-topics и др. в контейнере не занимали порт 7071
+
+  zookeeper-a:
+    image: confluentinc/cp-zookeeper:7.4.4
+    container_name: zookeeper-a
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+
+  kafka-a1:
+    build:
+      context: ./kafka
+      args:
+        BASE_IMAGE: confluentinc/cp-kafka:7.4.4
+        JMX_AGENT_URL: https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/0.20.0/jmx_prometheus_javaagent-0.20.0.jar
+    image: marketplace/kafka-jmx
+    container_name: kafka-a1
+    hostname: kafka-a1
+    depends_on: [zookeeper-a]
+    ports: ["9093:9093"]
+    environment:
+      LOG_DIR: /tmp
+    volumes:
+      - ./kafka/primary/kafka-a1.properties:/etc/kafka/custom/server.properties
+      - ./certs:/etc/kafka/secrets
+      - ./kafka/client:/etc/kafka/client
+    command: bash -c "KAFKA_OPTS=-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=7071:/opt/jmx/kafka.yml exec kafka-server-start /etc/kafka/custom/server.properties"
+
+  kafka-a2:
+    build:
+      context: ./kafka
+      args:
+        BASE_IMAGE: confluentinc/cp-kafka:7.4.4
+        JMX_AGENT_URL: https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/0.20.0/jmx_prometheus_javaagent-0.20.0.jar
+    image: marketplace/kafka-jmx
+    container_name: kafka-a2
+    hostname: kafka-a2
+    depends_on: [zookeeper-a]
+    ports: ["9094:9094"]
+    environment:
+      LOG_DIR: /tmp
+    volumes:
+      - ./kafka/primary/kafka-a2.properties:/etc/kafka/custom/server.properties
+      - ./certs:/etc/kafka/secrets
+    command: bash -c "KAFKA_OPTS=-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=7071:/opt/jmx/kafka.yml exec kafka-server-start /etc/kafka/custom/server.properties"
+
+  kafka-a3:
+    build:
+      context: ./kafka
+      args:
+        BASE_IMAGE: confluentinc/cp-kafka:7.4.4
+        JMX_AGENT_URL: https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/0.20.0/jmx_prometheus_javaagent-0.20.0.jar
+    image: marketplace/kafka-jmx
+    container_name: kafka-a3
+    hostname: kafka-a3
+    depends_on: [zookeeper-a]
+    ports: ["9095:9095"]
+    environment:
+      LOG_DIR: /tmp
+    volumes:
+      - ./kafka/primary/kafka-a3.properties:/etc/kafka/custom/server.properties
+      - ./certs:/etc/kafka/secrets
+    command: bash -c "KAFKA_OPTS=-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=7071:/opt/jmx/kafka.yml exec kafka-server-start /etc/kafka/custom/server.properties"
+
+  init-primary:
+    image: confluentinc/cp-kafka:7.4.4
+    container_name: init-primary
+    depends_on: [kafka-a1, kafka-a2, kafka-a3]
+    volumes:
+      - ./init:/init
+      - ./certs:/etc/kafka/secrets
+      - ./kafka/client:/etc/kafka/client
+    command: bash /init/init-primary.sh
+
+  # ===== Второй кластер Kafka =====
+
+  zookeeper-b:
+    image: confluentinc/cp-zookeeper:7.4.4
+    container_name: zookeeper-b
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+
+  kafka-b1:
+    build:
+      context: ./kafka
+      args:
+        BASE_IMAGE: confluentinc/cp-kafka:7.4.4
+        JMX_AGENT_URL: https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/0.20.0/jmx_prometheus_javaagent-0.20.0.jar
+    image: marketplace/kafka-jmx
+    container_name: kafka-b1
+    hostname: kafka-b1
+    depends_on: [zookeeper-b]
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper-b:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-b1:29092
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    command: bash -c "KAFKA_OPTS=-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=7071:/opt/jmx/kafka.yml exec /etc/confluent/docker/run"
+
+  kafka-b2:
+    build:
+      context: ./kafka
+      args:
+        BASE_IMAGE: confluentinc/cp-kafka:7.4.4
+        JMX_AGENT_URL: https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/0.20.0/jmx_prometheus_javaagent-0.20.0.jar
+    image: marketplace/kafka-jmx
+    container_name: kafka-b2
+    hostname: kafka-b2
+    depends_on: [zookeeper-b]
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper-b:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-b2:29092
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    command: bash -c "KAFKA_OPTS=-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=7071:/opt/jmx/kafka.yml exec /etc/confluent/docker/run"
+
+  kafka-b3:
+    build:
+      context: ./kafka
+      args:
+        BASE_IMAGE: confluentinc/cp-kafka:7.4.4
+        JMX_AGENT_URL: https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/0.20.0/jmx_prometheus_javaagent-0.20.0.jar
+    image: marketplace/kafka-jmx
+    container_name: kafka-b3
+    hostname: kafka-b3
+    depends_on: [zookeeper-b]
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper-b:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-b3:29092
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    command: bash -c "KAFKA_OPTS=-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=7071:/opt/jmx/kafka.yml exec /etc/confluent/docker/run"
+
+  init-secondary:
+    image: confluentinc/cp-kafka:7.4.4
+    container_name: init-secondary
+    depends_on: [kafka-b1, kafka-b2, kafka-b3]
+    volumes:
+      - ./init:/init
+    command: bash /init/init-secondary.sh
+
+  # дублирование данных из основного кластера во второй
+  mirror-maker:
+    image: confluentinc/cp-kafka:7.4.4
+    container_name: mirror-maker
+    depends_on:
+      init-primary:
+        condition: service_completed_successfully
+      init-secondary:
+        condition: service_completed_successfully
+    restart: on-failure
+    environment:
+      LOG_DIR: /tmp
+    volumes:
+      - ./mirror-maker/mm2.properties:/etc/mm2/mm2.properties
+      - ./certs:/etc/kafka/secrets
+    command: connect-mirror-maker /etc/mm2/mm2.properties
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.0
+    container_name: kafka-ui
+    depends_on: [init-primary, init-secondary]
+    ports: ["8080:8080"]
+    volumes:
+      - ./certs:/certs
+    environment:
+      KAFKA_CLUSTERS_0_NAME: primary
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-a1:19092,kafka-a2:19092,kafka-a3:19092
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SSL
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_KEYSTORE_TYPE: PKCS12
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_KEYSTORE_LOCATION: /certs/admin.keystore.p12
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_KEYSTORE_PASSWORD: kafka-secret
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_TYPE: PKCS12
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_LOCATION: /certs/kafka.truststore.p12
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_PASSWORD: kafka-secret
+      KAFKA_CLUSTERS_1_NAME: secondary
+      KAFKA_CLUSTERS_1_BOOTSTRAPSERVERS: kafka-b1:29092,kafka-b2:29092,kafka-b3:29092
+
+  # ===== Источники данных и потоковая обработка =====
+
+  # Faust: фильтрует запрещённые товары
+  stream-processor:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    container_name: stream-processor
+    depends_on:
+      init-primary:
+        condition: service_completed_successfully
+    restart: on-failure
+    volumes:
+      - ./certs:/certs
+    environment:
+      KAFKA_SSL_CERT: /certs/stream-processor.crt
+      KAFKA_SSL_KEY: /certs/stream-processor.key
+    command: python stream_processor.py
+
+  # загружает начальный список запрещённых товаров
+  banned-init:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    container_name: banned-init
+    depends_on:
+      init-primary:
+        condition: service_completed_successfully
+    volumes:
+      - ./certs:/certs
+      - ./data:/data
+    environment:
+      KAFKA_SSL_CERT: /certs/moderator.crt
+      KAFKA_SSL_KEY: /certs/moderator.key
+    command: python banned_cli.py load /data/banned_products.json
+
+  # SHOP API: отправляет товары из data/products.json
+  shop-api:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    container_name: shop-api
+    depends_on:
+      banned-init:
+        condition: service_completed_successfully
+      stream-processor:
+        condition: service_started
+    volumes:
+      - ./certs:/certs
+      - ./data:/data
+    environment:
+      KAFKA_SSL_CERT: /certs/shop-api.crt
+      KAFKA_SSL_KEY: /certs/shop-api.key
+      START_DELAY: 30   # ждём, пока Faust запустится
+    command: python shop_api.py
+
+  # CLIENT API, запуск вручную: docker compose run --rm client-api --user user_1 search "часы"
+  client-api:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    profiles: [cli]
+    volumes:
+      - ./certs:/certs
+      - ./storage:/storage
+    environment:
+      KAFKA_SSL_CERT: /certs/client-api.crt
+      KAFKA_SSL_KEY: /certs/client-api.key
+      LOG_LEVEL: WARNING
+    entrypoint: ["python", "client_api.py"]
+
+  # управление списком запрещённых товаров: docker compose run --rm banned-cli list
+  banned-cli:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    profiles: [cli]
+    volumes:
+      - ./certs:/certs
+      - ./data:/data
+    environment:
+      KAFKA_SSL_CERT: /certs/moderator.crt
+      KAFKA_SSL_KEY: /certs/moderator.key
+      READER_GROUP_PREFIX: moderator
+    entrypoint: ["python", "banned_cli.py"]
+
+  # ===== Хранилище: Kafka Connect пишет в файлы storage/*.jsonl =====
+
+  kafka-connect:
+    image: confluentinc/cp-kafka-connect:7.4.4
+    container_name: kafka-connect
+    user: root   # чтобы писать в ./storage
+    depends_on:
+      init-primary:
+        condition: service_completed_successfully
+    restart: on-failure
+    ports: ["8083:8083"]
+    volumes:
+      - ./certs:/etc/kafka/secrets
+      - ./storage:/storage
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: kafka-a1:19092,kafka-a2:19092,kafka-a3:19092
+      CONNECT_REST_ADVERTISED_HOST_NAME: kafka-connect
+      CONNECT_GROUP_ID: connect-cluster
+      CONNECT_CONFIG_STORAGE_TOPIC: connect-configs
+      CONNECT_OFFSET_STORAGE_TOPIC: connect-offsets
+      CONNECT_STATUS_STORAGE_TOPIC: connect-statuses
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.storage.StringConverter
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.storage.StringConverter
+      CONNECT_PLUGIN_PATH: /usr/share/java,/usr/share/filestream-connectors
+      # TLS для самого воркера
+      CONNECT_SECURITY_PROTOCOL: SSL
+      CONNECT_SSL_KEYSTORE_TYPE: PKCS12
+      CONNECT_SSL_KEYSTORE_LOCATION: /etc/kafka/secrets/connect.keystore.p12
+      CONNECT_SSL_KEYSTORE_PASSWORD: kafka-secret
+      CONNECT_SSL_TRUSTSTORE_TYPE: PKCS12
+      CONNECT_SSL_TRUSTSTORE_LOCATION: /etc/kafka/secrets/kafka.truststore.p12
+      CONNECT_SSL_TRUSTSTORE_PASSWORD: kafka-secret
+      # TLS для consumer-ов коннекторов
+      CONNECT_CONSUMER_SECURITY_PROTOCOL: SSL
+      CONNECT_CONSUMER_SSL_KEYSTORE_TYPE: PKCS12
+      CONNECT_CONSUMER_SSL_KEYSTORE_LOCATION: /etc/kafka/secrets/connect.keystore.p12
+      CONNECT_CONSUMER_SSL_KEYSTORE_PASSWORD: kafka-secret
+      CONNECT_CONSUMER_SSL_TRUSTSTORE_TYPE: PKCS12
+      CONNECT_CONSUMER_SSL_TRUSTSTORE_LOCATION: /etc/kafka/secrets/kafka.truststore.p12
+      CONNECT_CONSUMER_SSL_TRUSTSTORE_PASSWORD: kafka-secret
+
+  # регистрирует коннекторы из папки connect/
+  connect-init:
+    image: confluentinc/cp-kafka:7.4.4
+    container_name: connect-init
+    depends_on: [kafka-connect]
+    volumes:
+      - ./init:/init
+      - ./connect:/connectors
+    command: bash /init/register-connectors.sh
+
+  # ===== Аналитика: второй кластер -> HDFS -> Spark -> recommendations =====
+
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: namenode
+    hostname: namenode
+    ports: ["9870:9870"]
+    env_file: ./hadoop/hadoop.env
+    environment:
+      ENSURE_NAMENODE_DIR: /tmp/hadoop-hadoop/dfs/name
+    command: hdfs namenode
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    container_name: datanode
+    hostname: datanode
+    depends_on: [namenode]
+    env_file: ./hadoop/hadoop.env
+    command: hdfs datanode
+
+  hdfs-consumer:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    container_name: hdfs-consumer
+    depends_on:
+      init-secondary:
+        condition: service_completed_successfully
+      datanode:
+        condition: service_started
+    restart: on-failure
+    command: python hdfs_consumer.py
+
+  spark-analytics:
+    build:
+      context: ./spark
+      args:
+        BASE_IMAGE: apache/spark:3.5.1-python3
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/spark-analytics
+    container_name: spark-analytics
+    depends_on:
+      init-secondary:
+        condition: service_completed_successfully
+      datanode:
+        condition: service_started
+    restart: on-failure
+
+  # ===== Мониторинг =====
+
+  prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: prometheus
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    ports: ["19093:9093"]
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+
+  # получает оповещения от Alertmanager и пишет их в лог
+  alert-receiver:
+    build:
+      context: ./app
+      args:
+        BASE_IMAGE: python:3.11-slim
+        PIP_INDEX_URL: https://pypi.org/simple
+        PIP_TRUSTED_HOST: pypi.org
+    image: marketplace/app
+    container_name: alert-receiver
+    command: python alert_receiver.py
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: grafana
+    ports: ["3000:3000"]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards

@@ -1,0 +1,35 @@
+groups:
+  - name: kafka
+    rules:
+      - alert: KafkaBrokerDown
+        expr: up{job=~"kafka-.*"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Брокер {{ $labels.instance }} ({{ $labels.cluster }}) недоступен"
+          description: "Prometheus не может собрать метрики с брокера {{ $labels.instance }} более 30 секунд."
+
+      - alert: KafkaUnderReplicatedPartitions
+        expr: sum by (cluster, instance) (kafka_server_replicamanager_underreplicatedpartitions) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Недореплицированные партиции на {{ $labels.instance }}: {{ $value }}"
+
+      - alert: KafkaOfflinePartitions
+        expr: sum by (cluster) (kafka_controller_kafkacontroller_offlinepartitionscount) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "В кластере {{ $labels.cluster }} есть offline-партиции: {{ $value }}"
+
+      - alert: KafkaNoActiveController
+        expr: sum by (cluster) (kafka_controller_kafkacontroller_activecontrollercount) != 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "В кластере {{ $labels.cluster }} нет единственного активного контроллера"

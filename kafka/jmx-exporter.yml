@@ -1,0 +1,28 @@
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+
+rules:
+  # Счётчики по топикам: kafka_server_brokertopicmetrics_messagesin_total{topic="..."}
+  - pattern: 'kafka.(\w+)<type=(.+), name=(.+)PerSec\w*, topic=(.+)><>Count'
+    name: kafka_$1_$2_$3_total
+    type: COUNTER
+    labels:
+      topic: "$4"
+
+  # Счётчики по брокеру: kafka_server_brokertopicmetrics_bytesin_total
+  - pattern: 'kafka.(\w+)<type=(.+), name=(.+)PerSec\w*><>Count'
+    name: kafka_$1_$2_$3_total
+    type: COUNTER
+
+  # Gauge с одной доп. меткой
+  - pattern: 'kafka.(\w+)<type=(.+), name=(.+), (.+)=(.+)><>Value'
+    name: kafka_$1_$2_$3
+    type: GAUGE
+    labels:
+      "$4": "$5"
+
+  # Gauge: kafka_server_replicamanager_underreplicatedpartitions,
+  # kafka_controller_kafkacontroller_activecontrollercount, ...
+  - pattern: 'kafka.(\w+)<type=(.+), name=(.+)><>Value'
+    name: kafka_$1_$2_$3
+    type: GAUGE

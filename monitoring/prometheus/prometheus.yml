@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  # JMX Exporter (javaagent) на брокерах основного кластера
+  - job_name: kafka-primary
+    static_configs:
+      - targets: ['kafka-a1:7071', 'kafka-a2:7071', 'kafka-a3:7071']
+        labels:
+          cluster: primary
+
+  # JMX Exporter на брокерах второго кластера
+  - job_name: kafka-secondary
+    static_configs:
+      - targets: ['kafka-b1:7071', 'kafka-b2:7071', 'kafka-b3:7071']
+        labels:
+          cluster: secondary
